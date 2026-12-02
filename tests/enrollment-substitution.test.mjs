@@ -61,6 +61,7 @@ test('a successful empty swappable-lessons response remains an empty list', asyn
 function substitutionPage(api) {
   return loadSource('src/app/[locale]/enrollment/[id]/substitution/page.tsx', {
     '@/libs/course': api,
+    '@/libs/course-renewal': loadSource('src/libs/course-renewal.ts', {}),
     '@/libs/enrollment-substitution': substitutionEligibility,
     'next-intl/server': {getTranslations: async () => (key) => key},
     'next/navigation': {notFound},
@@ -92,6 +93,18 @@ test('a valid enrollment without eligible lessons displays an empty-state messag
   const html = renderToStaticMarkup(element);
   assert.match(html, /role="status"/);
   assert.match(html, /EnrollmentSubstitutionApplication.no-lessons/);
+});
+
+test('the list shows eligible same-course lessons for district teams only', async () => {
+  for (const level of ['區隊', '進階']) {
+    const course = {id: 735, category2: {name: level, order: 6.8}};
+    const page = substitutionPage({
+      getEnrollment: async () => ({...enrollmentFixture, lesson: {course}}),
+      getEnrollmentSwappableLessons: async () => [{id: 4491, course}],
+    });
+    const element = await page({params: Promise.resolve({id: '20596'})});
+    assert.equal(renderToStaticMarkup(element).includes('/substitution/4491'), level === '區隊');
+  }
 });
 
 const ineligibleEnrollments = [

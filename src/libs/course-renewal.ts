@@ -90,7 +90,7 @@ export const getRenewalTargetMonths = (now: Date = new Date()): { key: string; m
 
 type DistrictTeamBlockReason = 'district-team-original-class-only';
 
-const isDistrictTeamCourse = (course: CourseDto) =>
+export const isDistrictTeamCourse = (course: CourseDto) =>
   course.category?.name === '區隊' || course.category2?.name === '區隊';
 
 export const getDistrictTeamBlockReason = (

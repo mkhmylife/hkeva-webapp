@@ -7,6 +7,7 @@ import LessonCard from "@/components/lesson-card";
 import {Link} from "@/i18n/navigation";
 import {notFound} from "next/navigation";
 import {canApplyEnrollmentSubstitution} from "@/libs/enrollment-substitution";
+import {isDistrictTeamCourse} from "@/libs/course-renewal";
 
 type Props = {
   params: Promise<{
@@ -32,7 +33,8 @@ export default async function EnrollmentSubstitutionPage(props: Props) {
 
   const t = await getTranslations();
 
-  const currentCourseId = enrollment.lesson.course?.id ?? enrollment.course.id;
+  const currentCourse = enrollment.lesson.course ?? enrollment.course;
+  const allowSameCourse = isDistrictTeamCourse(currentCourse);
   const currentLevel = enrollment.lesson.course?.category2;
   const isSameLevelOrBelow = (lesson: typeof swappableLessons[number]) => {
     if (!currentLevel) {
@@ -48,7 +50,7 @@ export default async function EnrollmentSubstitutionPage(props: Props) {
     return lessonLevel.order <= currentLevel.order;
   };
   const lessons = swappableLessons.filter(
-    lesson => lesson.course?.id !== currentCourseId && isSameLevelOrBelow(lesson)
+    lesson => (allowSameCourse || lesson.course?.id !== currentCourse.id) && isSameLevelOrBelow(lesson)
   );
 
   return (
