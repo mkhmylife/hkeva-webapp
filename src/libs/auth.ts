@@ -107,48 +107,38 @@ export const logout = async () => {
   redirect(`/`);
 }
 
-export const forgotPasswordSendPin = async (payload: {
+export const recoverMemberPassword = async (payload: {
   phoneNumber: string;
+  memberCode: string;
 }) => {
-  const res = await fetch(`${process.env.API_URL || process.env.NEXT_PUBLIC_API_URL}/auth/forgot-password/send-pin`, {
+  const phoneNumber = payload.phoneNumber?.trim();
+  const memberCode = payload.memberCode?.trim();
+  if (!phoneNumber || !memberCode) {
+    throw new Error('Phone number and member code are required');
+  }
+
+  const students = await loginPickStudents({phoneNumber, password: memberCode});
+  // A successful family login returns every student registered to this phone.
+  const acceptedCodes = [memberCode.toLowerCase()];
+  if (/^\d+$/.test(memberCode)) acceptedCodes.push(`eva${memberCode}`);
+  const matches = students.filter(student => acceptedCodes.includes(student.code?.toLowerCase()));
+  const [member] = matches;
+  if (matches.length !== 1 || !member.accessToken) {
+    throw new Error('Member details did not match');
+  }
+
+  const res = await fetch(`${process.env.API_URL || process.env.NEXT_PUBLIC_API_URL}/auth/student/update-password`, {
     method: 'POST',
-    body: JSON.stringify(payload),
     headers: {
       'Content-Type': 'application/json',
+      Authorization: `Bearer ${member.accessToken}`,
     },
+    body: JSON.stringify({password: member.code}),
   });
   if (!res.ok) {
-    throw new Error(res.statusText);
+    throw new Error('Password reset failed');
   }
-}
-
-export const forgotPasswordVerifyPin = async (payload: {
-  phoneNumber: string;
-  pin: string;
-}) => {
-  const res = await fetch(`${process.env.API_URL || process.env.NEXT_PUBLIC_API_URL}/auth/forgot-password/verify-pin`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-  if (!res.ok) {
-    throw new Error(res.statusText);
-  }
-  const { accessToken, refreshToken } = await res.json() as { accessToken: string; refreshToken: string };
-  await createSession(accessToken);
-  // return { accessToken, refreshToken }
-}
-
-export const resetPassword = async (payload: {
-  phoneNumber: string;
-  password: string;
-}) => {
-  const res = await fetcher('POST', `/auth/reset-password`, payload);
-  if (!res.ok) {
-    throw new Error(res.statusText);
-  }
+  await createSession(member.accessToken);
 }
 
 export const updatePassword = async (payload: {

@@ -3,6 +3,7 @@
 import { useForm } from "react-hook-form";
 import { useTranslations } from "next-intl";
 import { updatePassword } from "@/libs/auth";
+import { resetPasswordToMemberCode } from "@/libs/user";
 import { KeyRound } from "lucide-react";
 import { useState } from "react";
 import Card from "@/components/card";
@@ -18,17 +19,10 @@ export default function ProfilePasswordUpdater() {
   const { register, handleSubmit, reset, formState: { errors } } = useForm<Input>();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const onSubmit = async (data: Input) => {
-    if (data.password !== data.confirmPassword) {
-      alert(t('Profile.passwords-do-not-match'));
-      return;
-    }
-
+  const savePassword = async (save: () => Promise<void>) => {
     setIsSubmitting(true);
     try {
-      await updatePassword({
-        password: data.password,
-      });
+      await save();
       alert(t('Profile.password-updated'));
       reset();
     } catch (e) {
@@ -36,6 +30,20 @@ export default function ProfilePasswordUpdater() {
       alert(t('Profile.password-update-failed'));
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const onSubmit = async (data: Input) => {
+    if (data.password !== data.confirmPassword) {
+      alert(t('Profile.passwords-do-not-match'));
+      return;
+    }
+    await savePassword(() => updatePassword({password: data.password}));
+  };
+
+  const onReset = async () => {
+    if (window.confirm(t('Profile.confirm-member-code-reset'))) {
+      await savePassword(resetPasswordToMemberCode);
     }
   };
 
@@ -80,9 +88,17 @@ export default function ProfilePasswordUpdater() {
           disabled={isSubmitting}
           className="w-full bg-primary text-white py-2 rounded-lg font-medium disabled:opacity-50 hover:bg-primary-600 transition-colors"
         >
-          {isSubmitting ? t('Profile.uploading-pic') : t('Profile.update-password')}
+          {t('Profile.update-password')}
         </button>
       </form>
+      <button
+        type="button"
+        onClick={onReset}
+        disabled={isSubmitting}
+        className="w-full rounded-lg border border-brand-neutral-300 py-2 font-medium disabled:opacity-50"
+      >
+        {t('Profile.reset-to-member-code')}
+      </button>
     </Card>
   );
 }

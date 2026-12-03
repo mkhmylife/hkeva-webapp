@@ -6,7 +6,7 @@ import InputField from "@/components/Form/InputField";
 import React, {Suspense, useCallback, useState} from "react";
 import {useSearchParams} from "next/navigation";
 import PhoneNumberInputField from "@/components/Form/PhoneNumberInputField";
-import {useRouter} from "@/i18n/navigation";
+import {Link, useRouter} from "@/i18n/navigation";
 import {login, loginPickStudents, loginWithStudentToken} from "@/libs/auth";
 import Card from "@/components/card";
 import {User} from "lucide-react";
@@ -108,16 +108,13 @@ function LoginForm() {
                     onChange,
                     value,
                     autoCapitalize: 'none',
-                    autoComplete: 'password-new',
+                    autoComplete: 'current-password',
                     type: 'password',
                   }}
                 />
-                {/*<Link*/}
-                {/*  href={"/auth/forgot-password"}*/}
-                {/*  className="text-xs text-brand-light-blue absolute right-0 top-1"*/}
-                {/*>*/}
-                {/*  {t('Login.forgot-password')}*/}
-                {/*</Link>*/}
+                <Link href="/auth/forgot-password" className="mt-2 inline-block text-sm text-primary">
+                  {t('Login.forgot-password')}
+                </Link>
               </div>
             )}
             name="password"

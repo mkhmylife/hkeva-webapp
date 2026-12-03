@@ -1,6 +1,7 @@
 'use server';
 
 import {fetcher} from "./fetcher";
+import {updatePassword} from "./auth";
 import {notFound} from "next/navigation";
 import {AuthUserDto, ToDoDto} from "@/types/userDto";
 import {NotificationDto, UserNotificationDto} from "@/types/notificationDto";
@@ -14,6 +15,14 @@ export const getMe = async () => {
     throw new Error(res.statusText);
   }
   return await res.json() as AuthUserDto;
+}
+
+export const resetPasswordToMemberCode = async () => {
+  const {code} = await getMe();
+  if (!code?.trim()) {
+    throw new Error('Member code is missing');
+  }
+  await updatePassword({password: code});
 }
 
 export const getToDos = async () => {

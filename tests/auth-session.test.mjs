@@ -8,6 +8,73 @@ const require = createRequire(import.meta.url);
 const {NextRequest, NextResponse} = require('next/server');
 const {redirect, unstable_rethrow} = require('next/navigation');
 
+function recoveryAction(fetch) {
+  return loadSource('src/libs/auth.ts', {
+    '@/libs/session': session, 'next/headers': {}, react: {cache: fn => fn},
+    'next/navigation': {}, '@/libs/fetcher': {},
+  }, {fetch}).recoverMemberPassword;
+}
+
+test('signed-out recovery uses the matching family member token and the full code on record', async () => {
+  const requests = [];
+  const recover = recoveryAction(async (url, options) => {
+    requests.push({url, ...options});
+    return url.endsWith('/login-pick-students')
+      ? Response.json([{code: 'EVA0001', accessToken: 'sibling'}, {code: 'EVA0002', accessToken: 'member'}])
+      : new Response(null, {status: 204});
+  });
+  for (const memberCode of [' eva0002 ', '0002']) {
+    requests.length = 0;
+    const before = writtenCookies.length;
+    await recover({phoneNumber: '+85212345678', memberCode});
+    assert.equal(requests.length, 2);
+    assert.deepEqual(JSON.parse(requests[0].body), {phoneNumber: '+85212345678', password: memberCode.trim()});
+    assert.ok(requests[1].url.endsWith('/auth/student/update-password'));
+    assert.equal(requests[1].headers.Authorization, 'Bearer member');
+    assert.deepEqual(JSON.parse(requests[1].body), {password: 'EVA0002'});
+    assert.equal(writtenCookies.length, before + 1);
+    const [name, cookie] = writtenCookies.at(-1);
+    assert.equal(name, 'session');
+    assert.equal((await session.decrypt(cookie)).accessToken, 'member');
+    const home = await middleware(request('/zh-HK', cookie));
+    assert.equal(home.headers.get('x-middleware-next'), '1');
+  }
+});
+
+test('recovery rejects unrelated credentials or incomplete digits', async () => {
+  for (const memberCode of ['2', 'existing-password']) {
+    const recover = recoveryAction(async url => {
+      assert.ok(url.endsWith('/login-pick-students'));
+      return Response.json([{code: 'EVA0002', accessToken: 'member'}]);
+    });
+    await assert.rejects(recover({phoneNumber: '+85212345678', memberCode}), /did not match/);
+  }
+});
+
+test('recovery requires an unambiguous code for students sharing a phone', async () => {
+  const recover = recoveryAction(async url => {
+    assert.ok(url.endsWith('/login-pick-students'));
+    return Response.json([{code: '0002', accessToken: 'one'}, {code: 'EVA0002', accessToken: 'two'}]);
+  });
+  await assert.rejects(recover({phoneNumber: '+85212345678', memberCode: '0002'}), /did not match/);
+});
+
+test('recovery reports a rejected login or password update as a failure', async () => {
+  const before = writtenCookies.length;
+  for (const rejected of ['/login-pick-students', '/update-password']) {
+    const requests = [];
+    const recover = recoveryAction(async url => {
+      requests.push(url);
+      return url.endsWith(rejected)
+        ? new Response(null, {status: 401})
+        : Response.json([{code: 'EVA0002', accessToken: 'member'}]);
+    });
+    await assert.rejects(recover({phoneNumber: '+85212345678', memberCode: 'EVA0002'}));
+    assert.ok(requests.at(-1).endsWith(rejected));
+    assert.equal(writtenCookies.length, before);
+  }
+});
+
 const writtenCookies = [];
 const logs = [];
 const session = loadSource('src/libs/session.ts', {
