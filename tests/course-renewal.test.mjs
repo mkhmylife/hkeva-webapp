@@ -111,6 +111,12 @@ test('original-class renewals remain available during priority days, including f
   }
 });
 
+test('same-class renewal ignores surrounding whitespace in stored course codes', () => {
+  const from = {id: 674, code: 'PCP26-11-AD-1-E1 '};
+  const target = {id: 789, code: 'PCP27-01-AD-1-E1'};
+  assert.equal(renewal.getRenewalBlockReason(target, from, [{course: from}], date('2026-12-03')), null);
+});
+
 test('unrelated renewal candidates in both target months open on the 8th and throughout odd months', () => {
   for (const [today, months] of [
     ['2026-10-08', ['26-11', '26-12']],

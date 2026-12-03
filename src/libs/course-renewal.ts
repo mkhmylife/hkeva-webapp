@@ -23,10 +23,12 @@ export const getCourseFamilyKey = (code: string): string => {
 };
 
 export const isRelatedCourseCode = (codeA?: string, codeB?: string): boolean => {
-  if (!codeA || !codeB) {
+  const first = codeA?.trim();
+  const second = codeB?.trim();
+  if (!first || !second) {
     return false;
   }
-  return getCourseFamilyKey(codeA) === getCourseFamilyKey(codeB);
+  return getCourseFamilyKey(first) === getCourseFamilyKey(second);
 };
 
 /**
