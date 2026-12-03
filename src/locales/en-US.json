@@ -155,7 +155,7 @@
 	"Login": {
 		"failed-to-login": "",
 		"forgot-password": "Forgot password?",
-		"member-code-recovery": "Enter your registered phone number and member code. For EVA00123, you can enter 00123. Your password will be reset to your full member code.",
+		"member-code-recovery": "Enter your registered phone number and member code. Your password will be reset to your full member code.",
 		"member-code": "Member code",
 		"reset-password": "Reset password",
 		"reset-failed": "Unable to reset your password. Check your registered phone number and try again with your full member code.",

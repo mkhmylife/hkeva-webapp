@@ -159,7 +159,7 @@
 	"Login": {
 		"failed-to-login": "登入失敗",
 		"forgot-password": "忘記密碼",
-		"member-code-recovery": "請輸入已登記的電話號碼及會員編號。例如，會員編號 EVA00123 只需輸入 00123。密碼會重設為完整會員編號。",
+		"member-code-recovery": "請輸入已登記的電話號碼及會員編號。密碼會重設為完整會員編號。",
 		"member-code": "會員編號",
 		"reset-password": "重設密碼",
 		"reset-failed": "未能重設密碼。請核對已登記的電話號碼，並輸入完整會員編號再試。",
