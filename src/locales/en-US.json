@@ -80,6 +80,8 @@
 	},
 	"CourseRenew": {
 		"current-course": "",
+		"district-team-proof-notice": "District team renewal: for lessons you cannot attend, select a leave reason and upload proof for each lesson date.",
+		"holiday-proof-required": "Select a leave reason and upload holiday proof for each lesson date.",
 		"enrolled": "Enrolled",
 		"grade-too-low-to-enroll": "",
 		"all-lessons-covered": "All lessons are already booked as make-up lessons",

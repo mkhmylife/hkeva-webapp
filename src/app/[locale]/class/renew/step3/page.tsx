@@ -45,6 +45,7 @@ export default async function CourseDetailPage(props: Props) {
     redirect({ href: `/class/renew/step2?fromCourseId=${fromCourseId}&toCourseId=${toCourseId}${debugQuery}`, locale });
   }
 
+  const isDistrictTeam = course.category?.name === '區隊' || course.category2?.name === '區隊';
   const lessons = course.lessons;
   const firstLesson = lessons && lessons.length > 0 ? lessons[0] : null;
   const enrolledLessons = lessons?.filter((lesson) => {
@@ -119,11 +120,18 @@ export default async function CourseDetailPage(props: Props) {
           debugDate={isDebugDate ? debugDate : undefined}
         />
 
+        {isDistrictTeam ? (
+          <p className="mt-3 text-xs text-brand-neutral-500 bg-brand-neutral-100 rounded-[12px] px-3 py-2">
+            {t('CourseRenew.district-team-proof-notice')}
+          </p>
+        ) : null}
+
         <CourseEnrollButton
           disabled={!enrolledLessons?.length}
           course={course}
           holidays={[holiday1, holiday2].filter(h => h !== undefined)}
           isRenewal={true}
+          isDistrictTeam={isDistrictTeam}
           fromCourseId={fromCourseId}
           debugDate={isDebugDate ? debugDate : undefined}
         />

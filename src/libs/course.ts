@@ -207,7 +207,16 @@ export const enrollCourse = async (
   courseId: number,
   holidays: string[],
   isRenewal: boolean,
-  options: { fromCourseId?: number; debugDate?: string } = {},
+  options: {
+    fromCourseId?: number;
+    debugDate?: string;
+    holidayProofs?: {
+      date: string;
+      reason?: string;
+      reasonText?: string;
+      photos: { dataUrl?: string }[];
+    }[];
+  } = {},
 ): Promise<{ invoice: InvoiceDto; blockedReason?: undefined } | { invoice?: undefined; blockedReason: EnrollmentBlockReason }> => {
   const blockedReason = await getEnrollmentBlockReason(courseId, isRenewal, options);
   if (blockedReason) {
@@ -217,6 +226,7 @@ export const enrollCourse = async (
     holidays,
     isRenewal,
     fromCourseId: isRenewal ? options.fromCourseId : undefined,
+    holidayProofs: options.holidayProofs,
   });
   if (res.status === 403) {
     const error = await res.json().catch(() => null);

@@ -80,6 +80,8 @@
 	},
 	"CourseRenew": {
 		"current-course": "在讀課堂",
+		"district-team-proof-notice": "區隊續報：如選擇不能參與的課堂，須選擇請假原因並為每個課堂日期上傳證明。",
+		"holiday-proof-required": "請選擇請假原因，並為每個課堂日期上傳事假證明。",
 		"enrolled": "已報讀",
 		"grade-too-low-to-enroll": "年齡/水平不適用",
 		"all-lessons-covered": "所有課堂均已預約補堂",
